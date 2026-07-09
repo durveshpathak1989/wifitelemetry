@@ -589,6 +589,12 @@ String TelemetryWiFi::_jsonFromPacket(const TelemetryPacket& p) const
     JF(",\"motorRLPreSat\":", p.motor_rl_pre_sat, 4);
     JF(",\"motorRRPreSat\":", p.motor_rr_pre_sat, 4);
     JF(",\"batteryVoltageV\":", p.battery_voltage_v, 3);
+    JF(",\"batteryAdcV\":", p.battery_adc_v, 3);
+    JF(",\"batteryCellV\":", p.battery_cell_v, 3);
+    JF(",\"batteryPercent\":", p.battery_percent, 1);
+    JB(",\"batteryValid\":", p.battery_valid);
+    JB(",\"batteryLow\":", p.battery_low);
+    JB(",\"batteryCritical\":", p.battery_critical);
     JU(",\"loopPeriodUs\":", p.loop_period_us);
     JI(",\"loopJitterUs\":", p.loop_jitter_us);
     JU(",\"imuReadUs\":", p.imu_read_us);
