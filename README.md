@@ -57,6 +57,20 @@ where available so `VERBOSE_ON=0` builds can compile prints out.
 4. Keep units visible in field names, such as `_dps`, `_g`, `_uT`, `_m`, or `_us`.
 5. When adding telemetry fields, update both the packet struct and JSON serializer.
 
+## ESPFlyMiniMod Contract
+
+The `feature/espflymini-telemetry-contract` branch is intended to be consumed as
+a submodule by `ESPFlyMiniMod`. The GCS expects these stable HTTP endpoints:
+
+- `GET /telemetry`: current flight, sensor, battery, motor, and timing state as JSON.
+- `GET /timing`: loop timing and latency summary as JSON.
+- `GET /flightlog/csv`: downloadable CSV log.
+- `POST /flightlog/reset`: clear the in-memory flight log.
+
+For the tiny ESP-FLY/XIAO ESP32-S3 hardware, keep telemetry service work outside
+the fast stabilization path. Use provider callbacks that copy the latest state
+from flight code and serialize it only when the GCS requests it.
+
 ## Example Build Integration
 
 ```bash
@@ -83,4 +97,3 @@ continue to resolve.
 Most examples below are intentionally small. On the real flight controller,
 objects are usually constructed globally, initialized once from `setup()`, and
 then called from FreeRTOS tasks at deterministic rates.
-
