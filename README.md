@@ -63,6 +63,7 @@ The `feature/espflymini-telemetry-contract` branch is intended to be consumed as
 a submodule by `ESPFlyMiniMod`. The GCS expects these stable HTTP endpoints:
 
 - `GET /telemetry`: current flight, sensor, battery, motor, and timing state as JSON.
+- `POST /command`: optional debug/control command endpoint for Arduino firmware.
 - `GET /timing`: loop timing and latency summary as JSON.
 - `GET /flightlog/csv`: downloadable CSV log.
 - `POST /flightlog/reset`: clear the in-memory flight log.

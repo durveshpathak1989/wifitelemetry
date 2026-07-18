@@ -13,6 +13,7 @@ TelemetryWiFi::TelemetryWiFi(uint16_t port)
     : _server(port),
       _provider(nullptr),
       _tuneHandler(nullptr),
+      _commandHandler(nullptr),
       _otaAllowedProvider(nullptr),
       _otaInProgress(false),
       _otaRejected(false),
@@ -50,6 +51,7 @@ bool TelemetryWiFi::begin(const char* ssid, const char* password,
 
 void TelemetryWiFi::setTelemetryProvider(bool (*p)(TelemetryPacket& out)) { _provider             = p; }
 void TelemetryWiFi::setTuneHandler(bool (*h)(const TunePacket& in))       { _tuneHandler          = h; }
+void TelemetryWiFi::setCommandHandler(bool (*h)(const CommandPacket& in)) { _commandHandler       = h; }
 void TelemetryWiFi::setOtaAllowedProvider(bool (*p)())                      { _otaAllowedProvider   = p; }
 void TelemetryWiFi::setTimingProvider(String (*p)())                       { _timingProvider       = p; }
 void TelemetryWiFi::setTimingCsvProvider(String (*p)())                    { _timingCsvProvider    = p; }
@@ -90,6 +92,8 @@ void TelemetryWiFi::_setupRoutes()
     _server.on("/telemetry",      HTTP_OPTIONS, [this]() { _handleOptions(); });
     _server.on("/tune",           HTTP_POST,    [this]() { _handleTune(); });
     _server.on("/tune",           HTTP_OPTIONS, [this]() { _handleOptions(); });
+    _server.on("/command",        HTTP_POST,    [this]() { _handleCommand(); });
+    _server.on("/command",        HTTP_OPTIONS, [this]() { _handleOptions(); });
     _server.on("/update",         HTTP_GET,     [this]() { _handleOtaPage(); });
     _server.on("/update",         HTTP_POST,    [this]() { _handleOtaFinish(); }, [this]() { _handleOtaUpload(); });
     _server.on("/update",         HTTP_OPTIONS, [this]() { _handleOptions(); });
@@ -125,6 +129,7 @@ void TelemetryWiFi::_handleRoot()
     _server.send(200, "text/plain",
         "ESP32 Drone Telemetry v2.4\n"
         "GET  /telemetry        — full state JSON\n"
+        "POST /command          — arm/disarm and send flight setpoints\n"
         "POST /tune             — apply runtime tuning levers (disarmed only)\n"
         "GET/POST /update       — Web OTA firmware update (safe/disarmed only)\n"
         "GET  /log?since=N      — calibration log lines\n"
@@ -455,6 +460,42 @@ void TelemetryWiFi::_handleTune()
         _server.send(200, "application/json", "{\"ok\":true,\"accepted\":true}");
     } else {
         _server.send(423, "application/json", "{\"ok\":false,\"accepted\":false,\"error\":\"tune rejected by firmware; check armed state and serial log\"}");
+    }
+}
+
+void TelemetryWiFi::_handleCommand()
+{
+    _sendCorsHeaders();
+    if (!_commandHandler) {
+        _server.send(503, "application/json", "{\"ok\":false,\"error\":\"no command handler\"}");
+        return;
+    }
+    String body = _server.arg("plain");
+    if (body.length() == 0) {
+        _server.send(400, "application/json", "{\"ok\":false,\"error\":\"empty body\"}");
+        return;
+    }
+
+    CommandPacket c; memset(&c, 0, sizeof(c));
+    bool boolVal = false;
+    float floatVal = 0.0f;
+    if (_jsonGetBool(body, "arm", boolVal)) { c.has_arm = true; c.arm = boolVal; }
+    if (_jsonGetBool(body, "estop", boolVal)) { c.has_estop = true; c.estop = boolVal; }
+    if (_jsonGetFloat(body, "throttle", floatVal)) { c.has_throttle = true; c.throttle = floatVal; }
+    if (_jsonGetFloat(body, "roll_deg", floatVal) || _jsonGetFloat(body, "roll", floatVal)) {
+        c.has_roll_deg = true; c.roll_deg = floatVal;
+    }
+    if (_jsonGetFloat(body, "pitch_deg", floatVal) || _jsonGetFloat(body, "pitch", floatVal)) {
+        c.has_pitch_deg = true; c.pitch_deg = floatVal;
+    }
+    if (_jsonGetFloat(body, "yaw_rate_dps", floatVal) || _jsonGetFloat(body, "yaw", floatVal)) {
+        c.has_yaw_rate_dps = true; c.yaw_rate_dps = floatVal;
+    }
+
+    if (_commandHandler(c)) {
+        _server.send(200, "application/json", "{\"ok\":true,\"accepted\":true}");
+    } else {
+        _server.send(423, "application/json", "{\"ok\":false,\"accepted\":false,\"error\":\"command rejected by firmware\"}");
     }
 }
 

@@ -259,6 +259,21 @@ struct TunePacket {
     float ekf_mag_yaw_sign;
 };
 
+struct CommandPacket {
+    bool has_arm;
+    bool arm;
+    bool has_estop;
+    bool estop;
+    bool has_throttle;
+    bool has_roll_deg;
+    bool has_pitch_deg;
+    bool has_yaw_rate_dps;
+    float throttle;
+    float roll_deg;
+    float pitch_deg;
+    float yaw_rate_dps;
+};
+
 // ─────────────────────────────────────────────────────────────
 //  TelemetryWiFi class
 // ─────────────────────────────────────────────────────────────
@@ -277,6 +292,7 @@ public:
     // Providers / handlers registered by the main sketch
     void setTelemetryProvider(bool (*provider)(TelemetryPacket& out));
     void setTuneHandler(bool (*handler)(const TunePacket& in));
+    void setCommandHandler(bool (*handler)(const CommandPacket& in));
     void setOtaAllowedProvider(bool (*provider)());
 
     // v2.4 — timing endpoint providers
@@ -301,6 +317,7 @@ private:
     WebServer  _server;
     bool     (*_provider)(TelemetryPacket& out);
     bool     (*_tuneHandler)(const TunePacket& in);
+    bool     (*_commandHandler)(const CommandPacket& in);
     bool     (*_otaAllowedProvider)();
     bool      _otaInProgress;
     bool      _otaRejected;
@@ -329,6 +346,7 @@ private:
     void _handleRoot();
     void _handleTelemetry();
     void _handleTune();
+    void _handleCommand();
     void _handleOtaPage();
     void _handleOtaUpload();
     void _handleOtaFinish();
