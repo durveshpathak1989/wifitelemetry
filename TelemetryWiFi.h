@@ -91,6 +91,30 @@ struct TelemetryPacket {
     float control_authority_remaining;
     bool  roll_output_limited, pitch_output_limited, yaw_output_limited, rate_output_limited;
 
+    // ToF vertical hold state and controller trace
+    bool vertical_hold_requested, vertical_hold_active;
+    const char* vertical_hold_state;
+    const char* vertical_hold_reason;
+    float vertical_hold_target_height_m;
+    float vertical_hold_measured_height_m;
+    float vertical_hold_filtered_height_m;
+    float vertical_hold_vertical_speed_mps;
+    float vertical_hold_target_vertical_speed_mps;
+    float vertical_hold_height_error_m;
+    float vertical_hold_velocity_error_mps;
+    float vertical_hold_engage_throttle;
+    float vertical_hold_stick_center;
+    float vertical_hold_throttle_correction;
+    float vertical_hold_final_throttle;
+    float vertical_hold_integral;
+    bool vertical_hold_saturated;
+    uint32_t vertical_hold_rejected_sample_count;
+    uint32_t vertical_hold_activation_count;
+    uint32_t vertical_hold_fault_count;
+    uint32_t vertical_hold_tof_age_ms;
+    uint8_t vertical_hold_tof_stream_count;
+    uint16_t vertical_hold_switch_raw_us;
+
     float throttle, rc_roll, rc_pitch, rc_yaw, rc_hz;
 
     float motor_fl, motor_fr, motor_rl, motor_rr;
@@ -179,6 +203,29 @@ struct TelemetryPacket {
     float ekf_mag_yaw_offset_deg;
     float ekf_mag_yaw_sign;
 
+    bool vertical_hold_enable;
+    float vertical_hold_position_kp;
+    float vertical_hold_velocity_kp;
+    float vertical_hold_velocity_ki;
+    float vertical_hold_integral_limit;
+    float vertical_hold_max_correction;
+    float vertical_hold_max_climb_rate_mps;
+    float vertical_hold_max_descent_rate_mps;
+    float vertical_hold_stick_deadband;
+    float vertical_hold_height_alpha;
+    float vertical_hold_velocity_alpha;
+    float vertical_hold_min_height_m;
+    float vertical_hold_max_height_m;
+    float vertical_hold_min_engage_height_m;
+    uint32_t vertical_hold_tof_stale_ms;
+    float vertical_hold_max_height_step_m;
+    float vertical_hold_max_measured_speed_mps;
+    float vertical_hold_max_engage_tilt_deg;
+    float vertical_hold_hard_tilt_deg;
+    float vertical_hold_min_tilt_factor;
+    uint32_t vertical_hold_engage_blend_ms;
+    uint32_t vertical_hold_disengage_blend_ms;
+
     // Tune transaction diagnostics
     uint32_t tune_request_seq;
     uint32_t tune_apply_seq;
@@ -259,6 +306,29 @@ struct TunePacket {
     bool has_ekf_mag_yaw_offset_deg;
     bool has_ekf_mag_yaw_sign;
 
+    bool has_vertical_hold_enable;
+    bool has_vertical_hold_position_kp;
+    bool has_vertical_hold_velocity_kp;
+    bool has_vertical_hold_velocity_ki;
+    bool has_vertical_hold_integral_limit;
+    bool has_vertical_hold_max_correction;
+    bool has_vertical_hold_max_climb_rate_mps;
+    bool has_vertical_hold_max_descent_rate_mps;
+    bool has_vertical_hold_stick_deadband;
+    bool has_vertical_hold_height_alpha;
+    bool has_vertical_hold_velocity_alpha;
+    bool has_vertical_hold_min_height_m;
+    bool has_vertical_hold_max_height_m;
+    bool has_vertical_hold_min_engage_height_m;
+    bool has_vertical_hold_tof_stale_ms;
+    bool has_vertical_hold_max_height_step_m;
+    bool has_vertical_hold_max_measured_speed_mps;
+    bool has_vertical_hold_max_engage_tilt_deg;
+    bool has_vertical_hold_hard_tilt_deg;
+    bool has_vertical_hold_min_tilt_factor;
+    bool has_vertical_hold_engage_blend_ms;
+    bool has_vertical_hold_disengage_blend_ms;
+
     float max_angle_deg;
     float max_rate_dps;
     float max_pitch_rate_dps;
@@ -304,6 +374,29 @@ struct TunePacket {
     float ekf_mag_declination_deg;
     float ekf_mag_yaw_offset_deg;
     float ekf_mag_yaw_sign;
+
+    bool vertical_hold_enable;
+    float vertical_hold_position_kp;
+    float vertical_hold_velocity_kp;
+    float vertical_hold_velocity_ki;
+    float vertical_hold_integral_limit;
+    float vertical_hold_max_correction;
+    float vertical_hold_max_climb_rate_mps;
+    float vertical_hold_max_descent_rate_mps;
+    float vertical_hold_stick_deadband;
+    float vertical_hold_height_alpha;
+    float vertical_hold_velocity_alpha;
+    float vertical_hold_min_height_m;
+    float vertical_hold_max_height_m;
+    float vertical_hold_min_engage_height_m;
+    float vertical_hold_tof_stale_ms;
+    float vertical_hold_max_height_step_m;
+    float vertical_hold_max_measured_speed_mps;
+    float vertical_hold_max_engage_tilt_deg;
+    float vertical_hold_hard_tilt_deg;
+    float vertical_hold_min_tilt_factor;
+    float vertical_hold_engage_blend_ms;
+    float vertical_hold_disengage_blend_ms;
 };
 
 // ─────────────────────────────────────────────────────────────
