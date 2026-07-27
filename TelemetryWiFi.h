@@ -91,6 +91,13 @@ struct TelemetryPacket {
     float control_authority_remaining;
     bool  roll_output_limited, pitch_output_limited, yaw_output_limited, rate_output_limited;
 
+    // Raw VL53L4CX health, independent of whether vertical hold is active.
+    bool tof_ready, tof_valid;
+    float tof_distance_m;
+    uint8_t tof_range_status, tof_object_count, tof_stream_count;
+    float tof_signal_mcps, tof_ambient_mcps;
+    uint32_t tof_age_ms;
+
     // ToF vertical hold state and controller trace
     bool vertical_hold_requested, vertical_hold_active;
     const char* vertical_hold_state;

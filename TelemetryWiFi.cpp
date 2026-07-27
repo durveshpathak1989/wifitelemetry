@@ -699,6 +699,15 @@ String TelemetryWiFi::_jsonFromPacket(const TelemetryPacket& p) const
     JB(",\"pitchOutputLimited\":", p.pitch_output_limited);
     JB(",\"yawOutputLimited\":", p.yaw_output_limited);
     JB(",\"rateOutputLimited\":", p.rate_output_limited);
+    JB(",\"tofReady\":", p.tof_ready);
+    JB(",\"tofValid\":", p.tof_valid);
+    JF(",\"tofDistanceM\":", p.tof_distance_m, 4);
+    JU(",\"tofRangeStatus\":", p.tof_range_status);
+    JU(",\"tofObjectCount\":", p.tof_object_count);
+    JU(",\"tofStreamCount\":", p.tof_stream_count);
+    JF(",\"tofSignalMcps\":", p.tof_signal_mcps, 3);
+    JF(",\"tofAmbientMcps\":", p.tof_ambient_mcps, 3);
+    JU(",\"tofAgeMs\":", p.tof_age_ms);
     JB(",\"verticalHoldRequested\":", p.vertical_hold_requested);
     JB(",\"verticalHoldActive\":", p.vertical_hold_active);
     j += F(",\"verticalHoldState\":\""); j += p.vertical_hold_state ? p.vertical_hold_state : "OFF"; j += '"';
