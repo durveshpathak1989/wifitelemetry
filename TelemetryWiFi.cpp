@@ -13,12 +13,16 @@
 
 #include "TelemetryWiFi.h"
 #include "../DebugConfig/DebugConfig.h"
+#include <math.h>
 
 TelemetryWiFi telemetryWiFi(80);
 
 static void appendJsonFloat(String& out, const __FlashStringHelper* key, double value, uint8_t decimals)
 {
     char buf[28];
+    if (!isfinite(value)) {
+        value = 0.0;
+    }
     dtostrf(value, 0, decimals, buf);
     out += key;
     out += buf;
