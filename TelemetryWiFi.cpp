@@ -508,6 +508,12 @@ void TelemetryWiFi::_handleTune()
     if (!t.has_ekf_mag_yaw_offset_deg) { tryF("ekfMagYawOffsetDeg", t.has_ekf_mag_yaw_offset_deg, t.ekf_mag_yaw_offset_deg); }
     tryF("ekf_mag_yaw_sign",         t.has_ekf_mag_yaw_sign,         t.ekf_mag_yaw_sign);
     if (!t.has_ekf_mag_yaw_sign) { tryF("ekfMagYawSign", t.has_ekf_mag_yaw_sign, t.ekf_mag_yaw_sign); }
+    tryF("alt_hold_kp",              t.has_alt_hold_kp,              t.alt_hold_kp);
+    if (!t.has_alt_hold_kp) { tryF("altHoldKp", t.has_alt_hold_kp, t.alt_hold_kp); }
+    tryF("alt_hold_kd",              t.has_alt_hold_kd,              t.alt_hold_kd);
+    if (!t.has_alt_hold_kd) { tryF("altHoldKd", t.has_alt_hold_kd, t.alt_hold_kd); }
+    tryF("alt_hold_max_trim",        t.has_alt_hold_max_trim,        t.alt_hold_max_trim);
+    if (!t.has_alt_hold_max_trim) { tryF("altHoldMaxTrim", t.has_alt_hold_max_trim, t.alt_hold_max_trim); }
 
     bool accepted = _tuneHandler(t);
     if (accepted) {
@@ -533,7 +539,7 @@ String TelemetryWiFi::_jsonFromPacket(const TelemetryPacket& p) const
 #define JI(key, value) appendJsonInt(j, F(key), (int32_t)(value))
 #define JB(key, value) appendJsonBool(j, F(key), (value))
     String j;
-    j.reserve(6500);
+    j.reserve(7600);
     j += F("{\"ok\":true");
     JU(",\"tick\":", p.tick);
     j += F(",\"mode\":\"");
@@ -622,6 +628,28 @@ String TelemetryWiFi::_jsonFromPacket(const TelemetryPacket& p) const
     JF(",\"bmpPressureHpa\":", p.bmp_pressure_hpa, 2);
     JF(",\"bmpAltitudeM\":", p.bmp_altitude_m, 2);
     JB(",\"bmpValid\":", p.bmp_valid);
+    JF(",\"tofDistanceM\":", p.tof_distance_m, 3);
+    JU(",\"tofDistanceMm\":", p.tof_distance_mm);
+    JU(",\"tofRangeStatus\":", p.tof_range_status);
+    JU(",\"tofObjectCount\":", p.tof_object_count);
+    JU(",\"tofStreamCount\":", p.tof_stream_count);
+    JF(",\"tofSignalMcps\":", p.tof_signal_mcps, 3);
+    JF(",\"tofAmbientMcps\":", p.tof_ambient_mcps, 3);
+    JU(",\"tofAgeMs\":", p.tof_age_ms);
+    JU(",\"tofLastUpdateMs\":", p.tof_last_update_ms);
+    JB(",\"tofReady\":", p.tof_ready);
+    JB(",\"tofValid\":", p.tof_valid);
+    JF(",\"ekfPosZM\":", p.ekf_pos_z_m, 3);
+    JF(",\"ekfVelZMps\":", p.ekf_vel_z_mps, 3);
+    JU(",\"tofEkfLastFusedMs\":", p.tof_ekf_last_fused_ms);
+    JU(",\"tofEkfAgeMs\":", p.tof_ekf_age_ms);
+    JB(",\"tofEkfVelocityAccepted\":", p.tof_ekf_velocity_accepted);
+    JB(",\"altitudeHoldRequested\":", p.altitude_hold_requested);
+    JB(",\"altitudeHoldReady\":", p.altitude_hold_ready);
+    JB(",\"altitudeHoldActive\":", p.altitude_hold_active);
+    JF(",\"altitudeHoldSetpointM\":", p.altitude_hold_setpoint_m, 3);
+    JF(",\"altitudeHoldErrorM\":", p.altitude_hold_error_m, 3);
+    JF(",\"altitudeHoldThrottleTrim\":", p.altitude_hold_throttle_trim, 4);
     JF(",\"cpuCore0\":", p.cpu_core0_pct, 1);
     JF(",\"cpuCore1\":", p.cpu_core1_pct, 1);
     JB(",\"cpuValid\":", p.cpu_valid);
@@ -755,6 +783,9 @@ String TelemetryWiFi::_jsonFromPacket(const TelemetryPacket& p) const
     JF(",\"ekfMagDeclinationDeg\":", p.ekf_mag_declination_deg, 3);
     JF(",\"ekfMagYawOffsetDeg\":", p.ekf_mag_yaw_offset_deg, 3);
     JF(",\"ekfMagYawSign\":", p.ekf_mag_yaw_sign, 1);
+    JF(",\"altHoldKp\":", p.alt_hold_kp, 6);
+    JF(",\"altHoldKd\":", p.alt_hold_kd, 6);
+    JF(",\"altHoldMaxTrim\":", p.alt_hold_max_trim, 6);
     JU(",\"tuneRequestSeq\":", p.tune_request_seq);
     JU(",\"tuneApplySeq\":", p.tune_apply_seq);
     JU(",\"tuneRejectSeq\":", p.tune_reject_seq);

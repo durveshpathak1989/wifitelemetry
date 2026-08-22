@@ -119,6 +119,24 @@ struct TelemetryPacket {
     float bmp_vertical_speed_mps;
     bool  bmp_valid;
 
+    float tof_distance_m;
+    uint16_t tof_distance_mm;
+    uint8_t tof_range_status;
+    uint8_t tof_object_count;
+    uint8_t tof_stream_count;
+    float tof_signal_mcps;
+    float tof_ambient_mcps;
+    uint32_t tof_age_ms;
+    uint32_t tof_last_update_ms;
+    bool tof_ready;
+    bool tof_valid;
+
+    float ekf_pos_z_m, ekf_vel_z_mps;
+    uint32_t tof_ekf_last_fused_ms, tof_ekf_age_ms;
+    bool tof_ekf_velocity_accepted;
+    bool altitude_hold_requested, altitude_hold_ready, altitude_hold_active;
+    float altitude_hold_setpoint_m, altitude_hold_error_m, altitude_hold_throttle_trim;
+
     float cpu_core0_pct, cpu_core1_pct;
     bool  cpu_valid;
 
@@ -178,6 +196,9 @@ struct TelemetryPacket {
     float ekf_mag_declination_deg;
     float ekf_mag_yaw_offset_deg;
     float ekf_mag_yaw_sign;
+    float alt_hold_kp;
+    float alt_hold_kd;
+    float alt_hold_max_trim;
 
     // Tune transaction diagnostics
     uint32_t tune_request_seq;
@@ -259,6 +280,11 @@ struct TunePacket {
     bool has_ekf_mag_yaw_offset_deg;
     bool has_ekf_mag_yaw_sign;
 
+    // ToF altitude-hold tuning
+    bool has_alt_hold_kp;
+    bool has_alt_hold_kd;
+    bool has_alt_hold_max_trim;
+
     float max_angle_deg;
     float max_rate_dps;
     float max_pitch_rate_dps;
@@ -304,6 +330,9 @@ struct TunePacket {
     float ekf_mag_declination_deg;
     float ekf_mag_yaw_offset_deg;
     float ekf_mag_yaw_sign;
+    float alt_hold_kp;
+    float alt_hold_kd;
+    float alt_hold_max_trim;
 };
 
 // ─────────────────────────────────────────────────────────────
